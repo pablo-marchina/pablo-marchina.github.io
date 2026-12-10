@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --ignore-scripts --no-audit playwright@1.61.0
+      - run: npm install --no-save --ignore-scripts --no-audit playwright@1.61.0 @axe-core/playwright@4.10.2
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/portfolio-http.log 2>&1 &

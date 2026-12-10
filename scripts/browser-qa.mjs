@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
 await mkdir('visual-report', { recursive: true });
 const browser = await chromium.launch({ headless: true });
@@ -15,6 +16,8 @@ try {
         assert.equal(await page.locator('h1').count(), 1);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
         assert.equal(overflow, false, file + ' horizontal overflow ' + name + ' ' + mode);
+        const audit = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+        assert.deepEqual(audit.violations.map(v => ({id:v.id, targets:v.nodes.map(n => n.target)})), [], file + ' accessibility violations');
         await page.screenshot({ path: 'visual-report/' + file.replace('.html','') + '-' + name + '-' + mode + '.png', fullPage: false });
       }
       assert.deepEqual(errors, []);
@@ -22,4 +25,4 @@ try {
     }
   }
 } finally { await browser.close(); }
-console.log('12 viewport/theme/page combinations passed; screenshots captured.');
+console.log('12 viewport/theme/page combinations passed including automated WCAG checks; screenshots captured.');
