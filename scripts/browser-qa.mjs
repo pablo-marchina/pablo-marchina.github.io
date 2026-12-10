@@ -7,7 +7,8 @@ const browser = await chromium.launch({ headless: true });
 try {
   for (const mode of ['light', 'dark']) {
     for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
-      const page = await browser.newPage({ viewport: { width, height }, colorScheme: mode });
+      const context = await browser.newContext({ viewport: { width, height }, colorScheme: mode });
+      const page = await context.newPage();
       const errors = [];
       page.on('pageerror', err => errors.push(err.message));
       for (const file of ['index.html', 'case-studies.html', 'visual-evidence.html']) {
@@ -21,7 +22,7 @@ try {
         await page.screenshot({ path: 'visual-report/' + file.replace('.html','') + '-' + name + '-' + mode + '.png', fullPage: false });
       }
       assert.deepEqual(errors, []);
-      await page.close();
+      await context.close();
     }
   }
 } finally { await browser.close(); }
